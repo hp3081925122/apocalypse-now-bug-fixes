@@ -8,6 +8,10 @@ import net.mcreator.apocalypsenow.init.ApocalypsenowModItems;
 import net.mcreator.apocalypsenow.init.ApocalypsenowModMobEffects;
 import net.mcreator.apocalypsenow.init.ApocalypsenowModParticleTypes;
 import net.mcreator.apocalypsenow.init.ApocalypsenowModSounds;
+import net.mcreator.apocalypsenow.item.NeedleItem;
+import net.mcreator.apocalypsenow.item.SoapItem;
+import net.mcreator.apocalypsenow.item.SyringeItem;
+import net.mcreator.apocalypsenow.item.TowelItem;
 import net.minecraft.advancements.Advancement;
 import net.minecraft.advancements.AdvancementProgress;
 import net.minecraft.core.BlockPos;
@@ -1603,6 +1607,37 @@ public final class ApocItemAndProcHelper {
             }
         }
         return Component.literal(literal);
+    }
+
+    /**
+     * 修复合成保留物品构造白板 new ItemStack(this) 导致附魔、自定义命名与 NBT 全部丢失且无视 Unbreakable 的缺陷（MCR-66）。
+     * 原逻辑不扣耐久的 4 类物品（针、肥皂、注射器、毛巾）直接保留原栈单件副本；
+     * 原逻辑扣 1 点耐久的 19 类工具仅在非 Unbreakable 时增加 1 点损耗，损耗达到或超过最大耐久时返回空栈。
+     */
+    public static ItemStack getPreservedCraftingRemainingItem(Item item, ItemStack itemstack) {
+        if (itemstack == null || itemstack.isEmpty()) {
+            return ItemStack.EMPTY;
+        }
+        ItemStack copy = itemstack.copy();
+        copy.setCount(1);
+        boolean consumesDurability = !(item instanceof NeedleItem
+                || item instanceof SoapItem
+                || item instanceof SyringeItem
+                || item instanceof TowelItem);
+        if (consumesDurability) {
+            boolean unbreakable = copy.hasTag() && copy.getTag() != null && copy.getTag().getBoolean("Unbreakable");
+            if (!unbreakable) {
+                int maxDamage = copy.getMaxDamage();
+                if (maxDamage > 0) {
+                    int nextDamage = copy.getDamageValue() + 1;
+                    if (nextDamage >= maxDamage) {
+                        return ItemStack.EMPTY;
+                    }
+                    copy.setDamageValue(nextDamage);
+                }
+            }
+        }
+        return copy;
     }
 
     // ==================== 内部工具方法 ====================

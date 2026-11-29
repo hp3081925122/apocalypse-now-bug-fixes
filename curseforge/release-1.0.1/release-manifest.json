@@ -1,0 +1,34 @@
+{
+  "files": [
+    {
+      "minecraft": "1.20.1",
+      "artifact": "E:\\模组\\发cf的模组\\AAA-MCR bug 修复\\末日降临bug修复\\1201-forge-apocalypsenowbugfix\\build\\libs\\apocalypsenowbugfix-1.20.1-forge-1.0.1.jar",
+      "sha256": "eadbe16b8a6d5912cc091b714d80a0113a5172a7c51fb455b0568bd437994cbb",
+      "metadata": {
+        "changelog": "## 1.0.1\n\n- **Crafting Remaining Tool Enchantment & NBT Preservation (MCR-66)**:\n  - Fixed all 23 crafting-retained tools and items (BallpeenhammerItem, CanopenerItem, CleanbucketItem, DrillItem, FertilizerItem, GardeningsawItem, GardeningscissorsItem, HammerItem, HammerpremiunItem, ImprovisedHammerItem, MeathammerItem, RubberhammerItem, SawItem, ScissorsItem, ScissorstItem, ScrewdriverItem, SledgeHammerItem, SledgehammerrItem, WoodhammerItem, NeedleItem, SoapItem, SyringeItem, and TowelItem) returning a blank \new ItemStack(this) from getCraftingRemainingItem and wiping enchantments, custom names, and NBT tags.\n  - Preserves all enchantments, custom names, and NBT via ItemStack#copy(), accurately respects the Unbreakable tag on the 19 durability-consuming tools, and leaves durability untouched on the 4 non-damaging items (including TowelItem).\n\n---\n\n## 版本 1.0.1\n\n- **合成保留工具附魔与 NBT 保留修复（MCR-66）**：\n  - 修复全部 23 种参与工作台合成后保留的工具与物品（含球头锤、开罐器、净水桶、电钻、肥料、园艺锯/剪、各类锤/锯/剪/螺丝刀以及针、肥皂、注射器、毛巾等）在 getCraftingRemainingItem 中构造白板 \new ItemStack(this) 导致附魔、自定义命名与 NBT 全部被清空的缺陷。\n  - 改为通过 ItemStack#copy() 完整保留附魔、命名与 NBT；19 个扣耐久工具正确尊重不可破坏（Unbreakable）标签且耗尽时正常碎裂，4 个不扣耐久物品（含 TowelItem）保持零损返还。",
+        "changelogType": "markdown",
+        "displayName": "1.20.1-Forge-Apocalypse Now Bug Fixes-1.0.1",
+        "gameVersions": [
+          9990,
+          7498,
+          8326,
+          9638,
+          9639
+        ],
+        "releaseType": "release",
+        "relations": {
+          "projects": [
+            {
+              "slug": "apocalypse-now",
+              "type": "requiredDependency"
+            },
+            {
+              "slug": "curios",
+              "type": "requiredDependency"
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

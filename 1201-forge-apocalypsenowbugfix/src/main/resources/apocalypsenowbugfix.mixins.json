@@ -109,6 +109,7 @@
     "entity.WalkersSpawnConditionMixin",
     "entity.ZombiesArmorProcedureMixin",
     "item.CookednoodlesItemMixin",
+    "item.CraftingRemainingItemPreserveMixin",
     "item.ItemLiteralTooltipLocalizationMixin",
     "item.RattItemMixin",
     "item.ThrowableDoubleConsumeMixin",

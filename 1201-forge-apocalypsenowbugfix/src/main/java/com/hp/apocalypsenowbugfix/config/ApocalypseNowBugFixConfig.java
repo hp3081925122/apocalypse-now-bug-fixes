@@ -85,7 +85,7 @@ public final class ApocalypseNowBugFixConfig {
                     .comment("修复抓伤/夜视/行走等 14 个药水触发 CME 崩服（/effect clear 与喝牛奶）、尸变 24000t 队列雪崩、医疗链反转（止痛药满血/针线流血/绷带致感染）与事件监听缺陷（MCR-25/27/55）。")
                     .define("fixMedicalPotionsAndCombat", true);
             fixItemsDupesAndProcedures = builder
-                    .comment("修复家具扳手货架零成本刷物、平底锅空音效崩服、熟泡面无法食用、82 件 0 挖速物品、工具扣错目标耐久、先扣物后加空气冷却与 8 处进度 NPE（MCR-23/31/35/43/62）。")
+                    .comment("修复家具扳手货架零成本刷物、平底锅空音效崩服、熟泡面无法食用、82 件 0 挖速物品、23 件合成保留物品清空附魔/改名/NBT 及无视 Unbreakable、工具扣错目标耐久、先扣物后加空气冷却与 8 处进度 NPE（MCR-23/31/35/43/62/66）。")
                     .define("fixItemsDupesAndProcedures", true);
             builder.pop();
         }

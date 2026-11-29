@@ -32,6 +32,7 @@ import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.network.Connection;
 import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.PacketFlow;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
@@ -50,11 +51,14 @@ import net.minecraft.world.entity.ai.goal.target.HurtByTargetGoal;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.monster.Zombie;
 import net.minecraft.world.inventory.Slot;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.UseAnim;
 import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.item.crafting.RecipeManager;
+import net.minecraft.world.item.enchantment.EnchantmentHelper;
+import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
@@ -64,6 +68,7 @@ import net.minecraft.world.phys.AABB;
 import net.minecraftforge.common.capabilities.ForgeCapabilities;
 import net.minecraftforge.gametest.GameTestHolder;
 import net.minecraftforge.gametest.PrefixGameTestTemplate;
+import net.minecraftforge.registries.RegistryObject;
 import org.spongepowered.asm.mixin.MixinEnvironment;
 
 import java.lang.reflect.Method;
@@ -437,6 +442,117 @@ public class ApocalypseNowBugFixGameTests {
         ItemStack rawRat = new ItemStack(ApocalypsenowModItems.DEAD_RAT.get());
         rawRat.getItem().releaseUsing(rawRat, level, attacker, 10);
         helper.assertTrue(!attacker.hasEffect(net.minecraft.world.effect.MobEffects.POISON), "生老鼠半吃松手不应触发中毒");
+
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty", timeoutTicks = 100)
+    public static void verifyCraftingRemainingItemPreserveMcr66(GameTestHelper helper) {
+        // 1. 全部 19 个原逻辑扣 1 点耐久的合成保留物品：保留附魔/自定义命名/NBT、正常扣 1 耐久、满损返空、Unbreakable 不扣耐久且不损坏
+        List<RegistryObject<Item>> damagedItems = List.of(
+                ApocalypsenowModItems.BALLPEEN_HAMMER,
+                ApocalypsenowModItems.CAN_OPENER,
+                ApocalypsenowModItems.CLEANBUCKET,
+                ApocalypsenowModItems.DRILL,
+                ApocalypsenowModItems.FERTILIZER,
+                ApocalypsenowModItems.GARDENING_SAW,
+                ApocalypsenowModItems.GARDENING_SCISSORS,
+                ApocalypsenowModItems.HAMMER,
+                ApocalypsenowModItems.PREMIUM_HAMMER,
+                ApocalypsenowModItems.IMPROVISED_HAMMER,
+                ApocalypsenowModItems.MEAT_HAMMER,
+                ApocalypsenowModItems.RUBBER_HAMMER,
+                ApocalypsenowModItems.SAW,
+                ApocalypsenowModItems.SCISSORS,
+                ApocalypsenowModItems.SCISSORST,
+                ApocalypsenowModItems.SCREWDRIVER,
+                ApocalypsenowModItems.SLEDGE_HAMMER,
+                ApocalypsenowModItems.SLEDGEHAMMERR,
+                ApocalypsenowModItems.WOODEN_HAMMER
+        );
+        helper.assertTrue(damagedItems.size() == 19, "扣耐久类合成保留物品应为 19 个");
+
+        for (RegistryObject<Item> itemObj : damagedItems) {
+            Item item = itemObj.get();
+            String id = itemObj.getId().toString();
+
+            // 1.1 普通损耗 + 保留附魔/改名/自定义 NBT
+            ItemStack normal = new ItemStack(item);
+            normal.enchant(Enchantments.UNBREAKING, 3);
+            normal.setHoverName(Component.literal("定制工具_" + id));
+            normal.getOrCreateTag().putString("Mcr66Tag", "preserved");
+            ItemStack rem = normal.getCraftingRemainingItem();
+            helper.assertTrue(!rem.isEmpty() && rem != normal, "MCR-66: " + id + " 应返回非空独立副本");
+            helper.assertTrue(rem.is(item) && rem.getCount() == 1, "MCR-66: " + id + " 返回件数必须为 1");
+            helper.assertTrue(rem.getDamageValue() == 1, "MCR-66: " + id + " 应扣 1 点耐久，实际=" + rem.getDamageValue());
+            helper.assertTrue(EnchantmentHelper.getItemEnchantmentLevel(Enchantments.UNBREAKING, rem) == 3,
+                    "MCR-66: " + id + " 合成后丢失了附魔");
+            helper.assertTrue(rem.hasCustomHoverName() && rem.getHoverName().getString().equals("定制工具_" + id),
+                    "MCR-66: " + id + " 合成后丢失了自定义命名");
+            helper.assertTrue(rem.hasTag() && "preserved".equals(rem.getTag().getString("Mcr66Tag")),
+                    "MCR-66: " + id + " 合成后丢失了自定义 NBT");
+
+            // 1.2 最后 1 点耐久耗尽应返回 ItemStack.EMPTY
+            ItemStack breaking = new ItemStack(item);
+            int maxDmg = breaking.getMaxDamage();
+            helper.assertTrue(maxDmg > 0, "MCR-66: " + id + " 最大耐久应大于 0");
+            breaking.setDamageValue(maxDmg - 1);
+            helper.assertTrue(breaking.getCraftingRemainingItem().isEmpty(),
+                    "MCR-66: " + id + " 最后 1 点耐久合成后应返回 ItemStack.EMPTY");
+
+            // 1.3 挂载 Unbreakable 时不扣耐久也不损坏，并完整保留附魔/改名/NBT
+            ItemStack unbreakable = new ItemStack(item);
+            unbreakable.enchant(Enchantments.MENDING, 1);
+            unbreakable.setHoverName(Component.literal("不毁_" + id));
+            unbreakable.getOrCreateTag().putBoolean("Unbreakable", true);
+            unbreakable.getOrCreateTag().putInt("CustomMarker", 42);
+            unbreakable.setDamageValue(maxDmg - 1);
+            ItemStack unbRem = unbreakable.getCraftingRemainingItem();
+            helper.assertTrue(!unbRem.isEmpty(), "MCR-66: Unbreakable " + id + " 不应损坏为空");
+            helper.assertTrue(unbRem.getDamageValue() == maxDmg - 1,
+                    "MCR-66: Unbreakable " + id + " 不应扣除耐久，实际=" + unbRem.getDamageValue());
+            helper.assertTrue(unbRem.hasTag() && unbRem.getTag().getBoolean("Unbreakable")
+                    && unbRem.getTag().getInt("CustomMarker") == 42,
+                    "MCR-66: Unbreakable " + id + " 丢失了 Unbreakable 或自定义 NBT");
+            helper.assertTrue(EnchantmentHelper.getItemEnchantmentLevel(Enchantments.MENDING, unbRem) == 1,
+                    "MCR-66: Unbreakable " + id + " 丢失了附魔");
+        }
+
+        // 2. 全部 4 个原逻辑不扣耐久的合成保留物品：保留附魔/改名/NBT、单件返回（防堆叠刷物）、不扣耐久（含带耐久上限的 Towel）
+        List<RegistryObject<Item>> undamagedItems = List.of(
+                ApocalypsenowModItems.NEEDLE,
+                ApocalypsenowModItems.SOAP,
+                ApocalypsenowModItems.SYRINGE,
+                ApocalypsenowModItems.TOWEL
+        );
+        helper.assertTrue(undamagedItems.size() == 4, "不扣耐久类合成保留物品应为 4 个");
+
+        for (RegistryObject<Item> itemObj : undamagedItems) {
+            Item item = itemObj.get();
+            String id = itemObj.getId().toString();
+            int stackCount = item.getMaxStackSize() > 1 ? 3 : 1;
+            ItemStack stack = new ItemStack(item, stackCount);
+            stack.enchant(Enchantments.UNBREAKING, 2);
+            stack.setHoverName(Component.literal("定制保留_" + id));
+            stack.getOrCreateTag().putString("Mcr66Tag", "kept");
+            if (stack.getMaxDamage() > 0) {
+                stack.setDamageValue(5);
+            }
+            ItemStack rem = stack.getCraftingRemainingItem();
+            helper.assertTrue(!rem.isEmpty() && rem != stack, "MCR-66: " + id + " 应返回非空独立副本");
+            helper.assertTrue(rem.is(item) && rem.getCount() == 1,
+                    "MCR-66: " + id + " 即使原栈堆叠=" + stackCount + "，返还件数也必须严格为 1");
+            helper.assertTrue(EnchantmentHelper.getItemEnchantmentLevel(Enchantments.UNBREAKING, rem) == 2,
+                    "MCR-66: " + id + " 合成后丢失了附魔");
+            helper.assertTrue(rem.hasCustomHoverName() && rem.getHoverName().getString().equals("定制保留_" + id),
+                    "MCR-66: " + id + " 合成后丢失了自定义命名");
+            helper.assertTrue(rem.hasTag() && "kept".equals(rem.getTag().getString("Mcr66Tag")),
+                    "MCR-66: " + id + " 合成后丢失了自定义 NBT");
+            if (stack.getMaxDamage() > 0) {
+                helper.assertTrue(rem.getDamageValue() == 5,
+                        "MCR-66: " + id + " 原逻辑不扣耐久，耐久损耗应保持为 5，实际=" + rem.getDamageValue());
+            }
+        }
 
         helper.succeed();
     }
