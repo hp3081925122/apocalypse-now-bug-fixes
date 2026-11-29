@@ -1,0 +1,34 @@
+{
+  "files": [
+    {
+      "minecraft": "1.20.1",
+      "artifact": "E:\\模组\\发cf的模组\\AAA-MCR bug 修复\\末日降临bug修复\\1201-forge-apocalypsenowbugfix\\build\\libs\\apocalypsenowbugfix-1.20.1-forge-1.0.0.jar",
+      "sha256": "1c0a3a40aeed93d46e9b71a9b3f6c77e8fe4baeef90c4f6e004177693065eaff",
+      "metadata": {
+        "changelog": "## 1.0.0\n\nInitial release of **Apocalypse Now Bug Fixes** for **Apocalypse Now** (`3.0.5`, 1.20.1 Forge).\n\n- **Dedicated Server Crashes, Anti-Dupe & Core**:\n  - Isolated `ApocalypsenowModCuriosRenderers` (missing `Dist.CLIENT`) via ASM + Mixin so physical dedicated servers boot cleanly (`MCR-03`), wrapped 41 Curios registrations in `enqueueWork` (`MCR-02`), hardened `ApocalypsenowMod#workQueue` (`MCR-01`, auto-yielding to `MCreator Optimizer`), and fixed TitleScreen `N` key NPE & keybind packet rate-limiting (`MCR-05`).\n  - Fixed `FurnitureWrench` zero-cost metal-shelf container duplication across all 6 `MetalShelves*` blocks, fixed `Pan` & `Brokenleg` null-sound NPE crashes, and fixed `Climbingropewithhook` infinite rope duplication & inverted Bedrock-breaking placement.\n- **Medical Chain, Potions & Combat**:\n  - Eliminated `MCR-55` `ConcurrentModificationException` crashes from 5 `applyEffectTick` `removeEffect` loops and `ScratchEffectExpiresProcedure` during `/effect clear` or drinking milk (`removeAllEffects()`).\n  - Migrated all 9 `removeAttributeModifiers` callbacks to `MobEffectEvent.Expired` (`MCR-25`), stopped `Zombification` queueing 24,000-tick death tasks every tick and instant-killing on cure, fixed `PainKillers` full-heal, `Stringandneedle` causing bleeding, `Morphine`/`Cleanrags` re-application loops, `Saline` waste, `Falldamage` always-true check, `Infectionaply` shield/creative bypass, and restored `CookednoodlesItem` edibility (`UseAnim.EAT`, duration `32`).\n- **Spawning, AI & All 18 Projectiles**:\n  - Fixed 60 zombie spawn conditions misusing air block `getLightEmission == 0` (restoring proper vanilla darkness, Overworld, Peaceful, and Mushroom Fields / Deep Dark checks), clamped all 111 oversized tracking ranges (`64/128/254 -> 8/10/4`, `MCR-14`), stopped persistent Survivors/Military locking the 10-slot passive animal cap, capped Horde & `PopulationDensity` bursts with anti-recursion & `loadedFromDisk()` guards, and converged 9,900 dungeon spawner weight dilution.\n  - Added real combat/retaliation AI + Iron Golem truce for friendly `Military01`/`Military02`/`MilitaryMedic`, fixed Military Medic 20t regen reset so it actually heals, and fixed all 18 projectiles (`MCR-18`/`MCR-19`/`MCR-33`, including `Coktelmolotov` `x * 3.0 -> x + 3.0`, `Pepperspray` `setOwner`, `Improvisedgrenade` self-damage, and airdrop peaceful/bedrock safety).\n- **Containers, Blocks & Client Rendering**:\n  - Fixed all 27 menus (`stillValid`, `MCR-61` `moveItemStackTo`, `MCR-63` player/luck `unpackLootTable`, duplicate sounds, `guistate` cleanup) and all 68 `BlockEntity`s (`invalidateCaps`, cached `FLUID_HANDLER`, blocked hopper voiding on 18 non-GUI barrels/rain collectors).\n  - Restored 197 block `MapColor`s (`MCR-07`), fixed 60 lighting/occlusion defects (`MCR-09`), eliminated 31 self-ticking block storms (`MCR-10`), fixed 82 zero-mining-speed items (`MCR-62`), 5 wrong-target `hurtEnemy` tools, 3 double-consumed throwables, 9 `Items.AIR` cooldowns, and 8 `MCR-31` advancement NPEs.\n  - Cached all 87 3D armors / 393 per-frame `bakeLayer` calls (`MCR-37`, auto-yielding to `Apocalypse Patches` with resource-reload invalidation), cached all 93 `MobRenderer` textures, fixed 3 HUD Overlays GL state leaks, and hid 41 Curios renderers when invisible.\n- **Datapacks & Built-in TOP Resource Pack**:\n  - Stripped invalid bare `"parent"` fields from all **261** `models/custom/*.json` (`MCR-42`, fixing `FileNotFoundException: minecraft:models/...` spam) and fixed `comically_large_spoon.json` missing texture.\n  - Fixed 22 recipes (10 legacy 1.19 `smithing`, 10 `smithing_transform` incl. 3 broken flame weapons, `rockeyhelmetrecipe`, `cookedbeenscamp` beans->pork bug), 16 tags (11 Curios + `armor/cloth` + `mineable/*` + `doors`/`trapdoors`), 5 advancements (35 `deleted_mod_element` entries), 17 loot tables, 6 Better Combat weapon attributes, and bundled 1,501 symmetric `en_us` / `zh_cn` localization keys.\n\n---\n\n## 版本 1.0.0\n\n**Apocalypse Now Bug Fixes（末日降临漏洞修复）** 面向 **末日降临（Apocalypse Now `3.0.5`）** 的首个正式发布版本。\n\n- **专服崩服、防刷物与核心框架**：\n  - 通过 ASM + Mixin 双重隔离缺失 `Dist.CLIENT` 的 `ApocalypsenowModCuriosRenderers` 根治物理专服启动崩服（`MCR-03`），将 41 处 Curios 注册移入 `enqueueWork`（`MCR-02`），加固 `workQueue`（自动避让 `MCreator Optimizer`），修复标题界面按 `N` 键 NPE 与按键发包限流。\n  - 根治家具扳手切换 6 种金属货架零成本整箱翻倍刷物、平底锅与骨折缺失音效 NPE 崩溃，以及带钩攀岩绳 0 伤反弹无限刷绳与错向破坏基岩/箱子。\n- **医疗链、药水与战斗**：\n  - 根治 5 个 `applyEffectTick` 直接 `removeEffect` 与抓伤到期在 `/effect clear`/喝牛奶（`removeAllEffects()`）时触发的 `MCR-55` CME 崩服；将全 9 个到期回调迁至 `MobEffectEvent.Expired`（`MCR-25`），消除尸变每 tick 压入 24,000t 延迟秒杀与净化误杀；修复止痛药一颗回满血、针线缝合反致流血、吗啡/净布重施死循环、摔落骨折事件恒真、举盾仍被咬伤及熟泡面无法食用。\n- **刷怪、AI 与全 18 种投射物**：\n  - 修复 60 种僵尸误判空气自发光导致白天/火把区暴刷并限制仅在主世界非安全群系生成，收敛全 111 实体超大追踪半径（`64/128/254 -> 8/10/4`），修复幸存者/军人持久化锁死原版 10 只动物池，封顶尸潮与 `PopulationDensity` 核爆并收敛 9,900 地牢权重稀释。\n  - 为友军军人补齐近战与反击 AI 并解除铁傀儡敌对，修复军医 20t 再生永不跳血，全面修复全 18 种投射物（燃烧瓶 `x * 3.0 -> x + 3.0` 远区块卡服、胡椒喷雾漏 `setOwner`、土制手雷隔空反杀投掷者、拾取单例隐形与空投箱和平秒删/覆写基岩）。\n- **容器、方块与客户端渲染**：\n  - 修复全部 27 菜单（`stillValid`、`MCR-61`、`MCR-63` 结构容器按玩家幸运解包、双端重叠音效与 `guistate` 泄漏）与全部 68 方块实体（`invalidateCaps`、油桶流体缓存、封禁 18 个无界面伪容器漏斗吞物）；补齐 197 个方块地图色、60 处光照遮挡、治理 31 个空转方块，并修复 82 件 0 挖速物品、5 把扣错目标耐久工具、3 投掷物双倍消耗、9 处空气冷却与 8 处进度 NPE。\n  - 缓存全 87 套 3D 盔甲 / 393 处每帧 `bakeLayer`（同装 `Apocalypse Patches` 自动避让且兼容 F3+T 重载）与全 93 生物渲染器纹理，修复 3 个 HUD 空转 GL 状态切换与 41 个 Curios 隐身隐藏。\n- **数据包与顶层内置资源包**：\n  - 清除全部 **261 个** `models/custom/*.json` 裸 `parent` 彻底终结 `FileNotFoundException: minecraft:models/...` 刷屏，修复 `comically_large_spoon` 缺失纹理；修复 22 份配方（10 旧锻造、10 新锻造含 3 错配火焰武器、`rockeyhelmetrecipe`、篝火烤豆出猪肉）、16 份标签、5 份进度（35 条 `deleted_mod_element`）、17 份战利品表与 6 份 Better Combat 武器属性，内置 1,501 键 100% 对称中英文（`en_us`/`zh_cn`）本地化。",
+        "changelogType": "markdown",
+        "displayName": "1.20.1-Forge-Apocalypse Now Bug Fixes-1.0.0",
+        "gameVersions": [
+          9990,
+          7498,
+          8326,
+          9638,
+          9639
+        ],
+        "releaseType": "release",
+        "relations": {
+          "projects": [
+            {
+              "slug": "apocalypse-now",
+              "type": "requiredDependency"
+            },
+            {
+              "slug": "curios",
+              "type": "requiredDependency"
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

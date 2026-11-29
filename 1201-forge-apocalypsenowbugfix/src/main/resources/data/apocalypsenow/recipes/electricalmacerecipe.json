@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:smithing_transform",
+  "template": {
+    "item": "apocalypsenow:engineering_parts"
+  },
+  "base": {
+    "item": "apocalypsenow:tatical_mace"
+  },
+  "addition": {
+    "item": "apocalypsenow:electrical_module"
+  },
+  "result": {
+    "item": "apocalypsenow:electrical_tactical_mace"
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:smithing_transform",
+  "template": {
+    "item": "apocalypsenow:engineering_parts"
+  },
+  "base": {
+    "item": "apocalypsenow:baseball_bat"
+  },
+  "addition": {
+    "item": "apocalypsenow:electrical_module"
+  },
+  "result": {
+    "item": "apocalypsenow:electrical_baseball_bat"
+  }
+}

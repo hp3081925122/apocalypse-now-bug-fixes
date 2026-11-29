@@ -1,0 +1,19 @@
+{
+  "replace": false,
+  "values": [
+    "apocalypsenow:mossbricks",
+    "apocalypsenow:mossbrickslab",
+    "apocalypsenow:mossbrickwall",
+    "apocalypsenow:mosstairs",
+    "apocalypsenow:scrap_metal_block",
+    "apocalypsenow:ventblock",
+    "apocalypsenow:ventcover",
+    "apocalypsenow:vent_turn",
+    "apocalypsenow:magazine_boxes",
+    "apocalypsenow:medicine_boxes",
+    "apocalypsenow:brokenoldradio",
+    "apocalypsenow:brokenpremiunradio",
+    "apocalypsenow:tripwire_bomb",
+    "apocalypsenow:iron_window"
+  ]
+}

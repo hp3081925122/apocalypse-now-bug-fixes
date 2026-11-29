@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:smithing_transform",
+  "template": {
+    "item": "apocalypsenow:engineering_parts"
+  },
+  "base": {
+    "item": "apocalypsenow:combat_axe"
+  },
+  "addition": {
+    "item": "apocalypsenow:fire_module"
+  },
+  "result": {
+    "item": "apocalypsenow:fire_module_combat_axe"
+  }
+}

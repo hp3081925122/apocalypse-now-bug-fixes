@@ -1,0 +1,16 @@
+{
+  "replace": false,
+  "values": [
+    "apocalypsenow:apartment_door",
+    "apocalypsenow:electric_door",
+    "apocalypsenow:glass_door",
+    "apocalypsenow:hospital_door",
+    "apocalypsenow:iron_grid_door",
+    "apocalypsenow:military_door",
+    "apocalypsenow:plane_door",
+    "apocalypsenow:plank_door",
+    "apocalypsenow:prison_door",
+    "apocalypsenow:reinforced_door",
+    "apocalypsenow:reinforced_wooden_door"
+  ]
+}
